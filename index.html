@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartFeed Pro - Full App</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #e2e8f0;
+        }
+
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.05);
+        }
+
+        /* Screen transition animations */
+        .fade-in {
+            animation: fadeIn 0.3s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        /* Toggle Switch Customization */
+        .toggle-checkbox:checked {
+            right: 0;
+            border-color: #4f46e5;
+        }
+
+        .toggle-checkbox:checked+.toggle-label {
+            background-color: #4f46e5;
+        }
+    </style>
+</head>
+
+<body class="flex justify-center items-center h-screen overflow-hidden sm:p-4">
+
+    <div
+        class="w-full h-full sm:h-[100dvh] sm:max-h-[850px] max-w-[420px] bg-[#f8fafc] sm:rounded-[2.5rem] shadow-2xl relative flex flex-col overflow-hidden sm:border-4 border-slate-300/50">
+
+        <header
+            class="bg-gradient-to-br from-indigo-600 to-violet-600 px-6 pt-12 pb-8 sm:rounded-t-[2.2rem] rounded-b-3xl shadow-md z-10 shrink-0 transition-all duration-300"
+            id="mainHeader">
+            <div class="flex justify-between items-center text-white">
+                <div>
+                    <p id="headerSubtitle" class="text-indigo-200 text-sm font-medium tracking-wide mb-1">Livestock Pen
+                        #04</p>
+                    <h1 id="headerTitle" class="text-2xl font-bold tracking-tight">SmartFeed Pro</h1>
+                </div>
+                <div class="relative">
+                    <button
+                        class="w-12 h-12 bg-white/20 hover:bg-white/30 transition backdrop-blur-md rounded-full flex items-center justify-center border border-white/20 shadow-inner">
+                        <i id="headerIcon" class="fa-solid fa-piggy-bank text-xl"></i>
+                    </button>
+                    <div class="absolute top-0 right-0 w-3 h-3 bg-green-400 border-2 border-indigo-600 rounded-full">
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main class="flex-1 overflow-y-auto no-scrollbar px-5 pt-6 pb-28 relative z-0">
+
+            <div id="view-home" class="view-section fade-in space-y-5">
+
+                <div class="glass-card rounded-[2rem] p-6">
+                    <div class="flex justify-between items-center mb-6">
+                        <div class="flex items-center gap-2">
+                            <div class="w-2 h-2 rounded-full bg-slate-300" id="statusDot"></div>
+                            <span class="text-slate-500 text-sm font-semibold tracking-wide">Live Status</span>
+                        </div>
+                        <span id="motorStatus"
+                            class="px-3 py-1.5 bg-slate-100 text-slate-500 rounded-full text-[10px] font-bold uppercase tracking-widest transition-colors duration-300">
+                            System Idle
+                        </span>
+                    </div>
+
+                    <div class="flex items-end justify-between mb-2">
+                        <div>
+                            <p class="text-sm font-semibold text-slate-400 mb-1">Current</p>
+                            <p class="text-5xl font-extrabold text-slate-800 tracking-tighter"><span
+                                    id="currentWeightDisplay">0</span><span
+                                    class="text-2xl font-semibold text-slate-400 ml-1">g</span></p>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-sm font-semibold text-slate-400 mb-1">Target</p>
+                            <p class="text-3xl font-bold text-indigo-600 tracking-tight"><span
+                                    id="targetWeightDisplay">250</span><span
+                                    class="text-lg font-semibold text-indigo-400 ml-1">g</span></p>
+                        </div>
+                    </div>
+
+                    <div class="w-full bg-slate-200 rounded-full h-3 mt-5 overflow-hidden shadow-inner relative">
+                        <div id="progressBar"
+                            class="bg-gradient-to-r from-indigo-500 to-violet-500 h-full rounded-full transition-all duration-300 ease-out"
+                            style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="glass-card p-5 rounded-3xl">
+                        <label class="text-[10px] font-bold text-slate-400 uppercase tracking-widest block mb-2">Set
+                            Weight</label>
+                        <div
+                            class="flex items-center border-b-2 border-slate-200 focus-within:border-indigo-500 transition-colors pb-1">
+                            <input type="number" id="weightInput" value="250"
+                                class="w-full bg-transparent text-2xl font-bold text-slate-800 outline-none"
+                                oninput="updateTarget()">
+                            <span class="text-slate-400 font-semibold">g</span>
+                        </div>
+                    </div>
+                    <div class="glass-card p-5 rounded-3xl">
+                        <label class="text-[10px] font-bold text-slate-400 uppercase tracking-widest block mb-2">Next
+                            Feed</label>
+                        <div
+                            class="flex items-center border-b-2 border-slate-200 focus-within:border-indigo-500 transition-colors pb-1">
+                            <input type="time" id="timeInput" value="16:30"
+                                class="w-full bg-transparent text-2xl font-bold text-slate-800 outline-none">
+                        </div>
+                    </div>
+                </div>
+
+                <button onclick="toggleFeeding()" id="mainBtn"
+                    class="w-full py-4 bg-indigo-600 hover:bg-indigo-700 text-white rounded-2xl font-bold tracking-wide shadow-[0_8px_20px_-6px_rgba(79,70,229,0.5)] active:scale-[0.98] transition-all duration-200 flex items-center justify-center gap-3">
+                    <i class="fa-solid fa-power-off"></i> <span id="btnText">START MANUAL FEED</span>
+                </button>
+
+                <div class="pt-2">
+                    <h3 class="text-slate-800 font-bold mb-3 text-sm px-1">System Telemetry</h3>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm flex items-center gap-3">
+                            <div
+                                class="w-10 h-10 rounded-full bg-blue-50 text-blue-500 flex justify-center items-center shrink-0">
+                                <i class="fa-solid fa-database"></i>
+                            </div>
+                            <div>
+                                <p class="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Main Hopper</p>
+                                <p class="text-lg font-extrabold text-slate-800 leading-tight">78<span
+                                        class="text-xs font-semibold text-slate-400">%</span></p>
+                            </div>
+                        </div>
+
+                        <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm flex items-center gap-3">
+                            <div
+                                class="w-10 h-10 rounded-full bg-emerald-50 text-emerald-500 flex justify-center items-center shrink-0">
+                                <i class="fa-solid fa-weight-scale"></i>
+                            </div>
+                            <div>
+                                <p class="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Fed Today</p>
+                                <p class="text-lg font-extrabold text-slate-800 leading-tight"><span
+                                        id="homeTotalFed">1.45</span><span
+                                        class="text-xs font-semibold text-slate-400">kg</span></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="view-schedule" class="view-section hidden fade-in space-y-4">
+                <button
+                    class="w-full py-3 border-2 border-dashed border-indigo-300 text-indigo-600 rounded-2xl font-bold hover:bg-indigo-50 transition flex justify-center items-center gap-2 mb-2">
+                    <i class="fa-solid fa-plus"></i> Add New Schedule
+                </button>
+
+                <div
+                    class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 flex items-center justify-between opacity-50">
+                    <div>
+                        <p class="font-bold text-slate-800 text-lg">06:00 AM</p>
+                        <p class="text-sm text-slate-400 font-medium">Morning Routine • 750g</p>
+                    </div>
+                    <div class="text-right">
+                        <span
+                            class="bg-slate-100 text-slate-500 text-[10px] font-bold uppercase tracking-wider px-2 py-1 rounded">Completed</span>
+                    </div>
+                </div>
+
+                <div
+                    class="bg-white p-4 rounded-2xl shadow-sm border-l-4 border-indigo-500 flex items-center justify-between">
+                    <div>
+                        <p class="font-bold text-slate-800 text-lg">12:30 PM</p>
+                        <p class="text-sm text-slate-500 font-medium">Midday Boost • 450g</p>
+                    </div>
+                    <div
+                        class="relative inline-block w-10 mr-2 align-middle select-none transition duration-200 ease-in">
+                        <input type="checkbox" name="toggle" id="toggle1" checked
+                            class="toggle-checkbox absolute block w-5 h-5 rounded-full bg-white border-4 appearance-none cursor-pointer border-indigo-600 z-10 transition-all right-0" />
+                        <label for="toggle1"
+                            class="toggle-label block overflow-hidden h-5 rounded-full bg-indigo-600 cursor-pointer"></label>
+                    </div>
+                </div>
+
+                <div
+                    class="bg-white p-4 rounded-2xl shadow-sm border-l-4 border-slate-200 flex items-center justify-between">
+                    <div>
+                        <p class="font-bold text-slate-800 text-lg">06:00 PM</p>
+                        <p class="text-sm text-slate-500 font-medium">Evening Rest • 250g</p>
+                    </div>
+                    <div
+                        class="relative inline-block w-10 mr-2 align-middle select-none transition duration-200 ease-in">
+                        <input type="checkbox" name="toggle" id="toggle2" checked
+                            class="toggle-checkbox absolute block w-5 h-5 rounded-full bg-white border-4 appearance-none cursor-pointer border-indigo-600 z-10 transition-all right-0" />
+                        <label for="toggle2"
+                            class="toggle-label block overflow-hidden h-5 rounded-full bg-indigo-600 cursor-pointer"></label>
+                    </div>
+                </div>
+            </div>
+
+            <div id="view-stats" class="view-section hidden fade-in space-y-4">
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="bg-white p-5 rounded-3xl shadow-sm border border-slate-100">
+                        <i class="fa-solid fa-weight-scale text-indigo-500 text-xl mb-2"></i>
+                        <p class="text-xs font-bold text-slate-400 uppercase tracking-widest">Total Fed Today</p>
+                        <p class="text-2xl font-bold text-slate-800 mt-1"><span id="statsTotalFed">1.45</span><span
+                                class="text-sm text-slate-400 ml-1">kg</span></p>
+                    </div>
+                    <div class="bg-white p-5 rounded-3xl shadow-sm border border-slate-100">
+                        <i class="fa-solid fa-chart-line text-emerald-500 text-xl mb-2"></i>
+                        <p class="text-xs font-bold text-slate-400 uppercase tracking-widest">Weekly Avg</p>
+                        <p class="text-2xl font-bold text-slate-800 mt-1">2.1<span
+                                class="text-sm text-slate-400 ml-1">kg</span></p>
+                    </div>
+                </div>
+
+                <div class="bg-white p-5 rounded-3xl shadow-sm border border-slate-100 mt-4">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="font-bold text-slate-800">7-Day Consumption</h3>
+                        <span class="text-xs font-semibold text-indigo-600 bg-indigo-50 px-2 py-1 rounded">Past
+                            Week</span>
+                    </div>
+                    <div class="flex justify-between items-end h-32 gap-2">
+                        <div
+                            class="w-full bg-slate-100 rounded-t-md h-[40%] hover:bg-indigo-100 transition relative group">
+                            <span
+                                class="absolute -top-5 left-1/2 -translate-x-1/2 text-[10px] hidden group-hover:block font-bold">1.2k</span>
+                        </div>
+                        <div
+                            class="w-full bg-slate-100 rounded-t-md h-[60%] hover:bg-indigo-100 transition relative group">
+                            <span
+                                class="absolute -top-5 left-1/2 -translate-x-1/2 text-[10px] hidden group-hover:block font-bold">1.8k</span>
+                        </div>
+                        <div
+                            class="w-full bg-slate-100 rounded-t-md h-[50%] hover:bg-indigo-100 transition relative group">
+                            <span
+                                class="absolute -top-5 left-1/2 -translate-x-1/2 text-[10px] hidden group-hover:block font-bold">1.5k</span>
+                        </div>
+                        <div
+                            class="w-full bg-indigo-500 rounded-t-md h-[90%] shadow-[0_0_10px_rgba(99,102,241,0.4)] relative group">
+                            <span
+                                class="absolute -top-5 left-1/2 -translate-x-1/2 text-[10px] hidden group-hover:block font-bold text-indigo-600">2.7k</span>
+                        </div>
+                        <div
+                            class="w-full bg-slate-100 rounded-t-md h-[70%] hover:bg-indigo-100 transition relative group">
+                            <span
+                                class="absolute -top-5 left-1/2 -translate-x-1/2 text-[10px] hidden group-hover:block font-bold">2.1k</span>
+                        </div>
+                        <div
+                            class="w-full bg-slate-100 rounded-t-md h-[45%] hover:bg-indigo-100 transition relative group">
+                            <span
+                                class="absolute -top-5 left-1/2 -translate-x-1/2 text-[10px] hidden group-hover:block font-bold">1.3k</span>
+                        </div>
+                        <div
+                            class="w-full bg-slate-100 rounded-t-md h-[20%] hover:bg-indigo-100 transition relative group">
+                            <span
+                                class="absolute -top-5 left-1/2 -translate-x-1/2 text-[10px] hidden group-hover:block font-bold">0.6k</span>
+                        </div>
+                    </div>
+                    <div class="flex justify-between text-[10px] font-bold text-slate-400 mt-2 px-1">
+                        <span>M</span><span>T</span><span>W</span><span
+                            class="text-indigo-600">T</span><span>F</span><span>S</span><span>S</span>
+                    </div>
+                </div>
+            </div>
+
+            <div id="view-settings" class="view-section hidden fade-in space-y-4">
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+                    <div class="p-4 border-b border-slate-100 flex items-center gap-4">
+                        <div
+                            class="w-10 h-10 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center">
+                            <i class="fa-solid fa-wifi"></i>
+                        </div>
+                        <div class="flex-1">
+                            <p class="font-bold text-slate-800">Device Status</p>
+                            <p class="text-xs text-emerald-500 font-semibold">Online • Strong Signal</p>
+                        </div>
+                    </div>
+                    <div
+                        class="p-4 border-b border-slate-100 flex items-center justify-between cursor-pointer hover:bg-slate-50 transition">
+                        <p class="font-semibold text-slate-700">Calibrate Load Cell</p>
+                        <i class="fa-solid fa-chevron-right text-slate-300"></i>
+                    </div>
+                    <div
+                        class="p-4 border-b border-slate-100 flex items-center justify-between cursor-pointer hover:bg-slate-50 transition">
+                        <p class="font-semibold text-slate-700">Motor Diagnostics</p>
+                        <i class="fa-solid fa-chevron-right text-slate-300"></i>
+                    </div>
+                    <div class="p-4 border-b border-slate-100 flex items-center justify-between">
+                        <p class="font-semibold text-slate-700">Push Notifications</p>
+                        <div
+                            class="relative inline-block w-10 align-middle select-none transition duration-200 ease-in">
+                            <input type="checkbox" name="toggle" id="toggleNotif" checked
+                                class="toggle-checkbox absolute block w-5 h-5 rounded-full bg-white border-4 appearance-none cursor-pointer border-indigo-600 right-0 z-10 transition-all" />
+                            <label for="toggleNotif"
+                                class="toggle-label block overflow-hidden h-5 rounded-full bg-indigo-600 cursor-pointer"></label>
+                        </div>
+                    </div>
+                    <div class="p-4 flex items-center justify-between cursor-pointer hover:bg-slate-50 transition">
+                        <p class="font-semibold text-red-500">Reset Device</p>
+                        <i class="fa-solid fa-triangle-exclamation text-red-300"></i>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+
+        <nav class="absolute bottom-0 w-full bg-white/80 backdrop-blur-xl border-t border-slate-200/60 pb-safe z-20">
+            <div class="flex justify-around items-center px-6 py-4 sm:pb-6">
+                <div onclick="switchTab('home')" id="nav-home"
+                    class="nav-item flex flex-col items-center gap-1 cursor-pointer group text-indigo-600 transition-colors">
+                    <i class="fa-solid fa-house text-xl group-active:scale-90 transition"></i>
+                    <span class="text-[10px] font-bold">Home</span>
+                </div>
+                <div onclick="switchTab('schedule')" id="nav-schedule"
+                    class="nav-item flex flex-col items-center gap-1 cursor-pointer group text-slate-400 hover:text-slate-600 transition-colors">
+                    <i class="fa-solid fa-calendar-days text-xl group-active:scale-90 transition"></i>
+                    <span class="text-[10px] font-bold">Schedule</span>
+                </div>
+                <div onclick="switchTab('stats')" id="nav-stats"
+                    class="nav-item flex flex-col items-center gap-1 cursor-pointer group text-slate-400 hover:text-slate-600 transition-colors">
+                    <i class="fa-solid fa-chart-pie text-xl group-active:scale-90 transition"></i>
+                    <span class="text-[10px] font-bold">Stats</span>
+                </div>
+                <div onclick="switchTab('settings')" id="nav-settings"
+                    class="nav-item flex flex-col items-center gap-1 cursor-pointer group text-slate-400 hover:text-slate-600 transition-colors">
+                    <i class="fa-solid fa-gear text-xl group-active:scale-90 transition"></i>
+                    <span class="text-[10px] font-bold">Settings</span>
+                </div>
+            </div>
+        </nav>
+    </div>
+
+    <script>
+        // --- DATA STATE ---
+        let globalTotalFedKg = 1.45; // Starting global stat
+
+        // --- NAVIGATION LOGIC ---
+        const pageData = {
+            'home': { title: 'SmartFeed Pro', sub: 'Livestock Pen #04', icon: 'fa-piggy-bank' },
+            'schedule': { title: 'Feeding Schedule', sub: 'Manage Timers', icon: 'fa-clock' },
+            'stats': { title: 'Analytics', sub: 'Consumption Data', icon: 'fa-chart-simple' },
+            'settings': { title: 'Device Settings', sub: 'Configuration', icon: 'fa-sliders' }
+        };
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`view-${tabId}`).classList.remove('hidden');
+
+            document.querySelectorAll('.nav-item').forEach(el => {
+                el.classList.remove('text-indigo-600');
+                el.classList.add('text-slate-400');
+            });
+            const activeNav = document.getElementById(`nav-${tabId}`);
+            activeNav.classList.remove('text-slate-400');
+            activeNav.classList.add('text-indigo-600');
+
+            document.getElementById('headerTitle').innerText = pageData[tabId].title;
+            document.getElementById('headerSubtitle').innerText = pageData[tabId].sub;
+            document.getElementById('headerIcon').className = `fa-solid ${pageData[tabId].icon} text-xl`;
+        }
+
+        // --- FEEDING LOGIC ---
+        let isFeeding = false;
+        let currentWeight = 0;
+        let targetWeight = 250;
+        let interval;
+
+        function updateTarget() {
+            let val = parseInt(document.getElementById('weightInput').value);
+            targetWeight = isNaN(val) || val <= 0 ? 0 : val;
+            document.getElementById('targetWeightDisplay').innerText = targetWeight;
+        }
+
+        function toggleFeeding() {
+            if (targetWeight <= 0) return alert("Please set a valid target weight.");
+
+            const btn = document.getElementById('mainBtn');
+            const btnText = document.getElementById('btnText');
+            const status = document.getElementById('motorStatus');
+            const dot = document.getElementById('statusDot');
+            const weightInput = document.getElementById('weightInput');
+
+            if (!isFeeding) {
+                isFeeding = true;
+                currentWeight = 0;
+                weightInput.disabled = true;
+
+                btnText.innerText = "STOP DISPENSING";
+                btn.querySelector('i').className = "fa-solid fa-stop";
+                btn.classList.replace('bg-indigo-600', 'bg-red-500');
+                btn.classList.replace('hover:bg-indigo-700', 'hover:bg-red-600');
+                btn.classList.replace('shadow-[0_8px_20px_-6px_rgba(79,70,229,0.5)]', 'shadow-[0_8px_20px_-6px_rgba(239,68,68,0.5)]');
+
+                status.innerText = "Dispensing...";
+                status.classList.replace('bg-slate-100', 'bg-amber-100');
+                status.classList.replace('text-slate-500', 'text-amber-600');
+
+                dot.classList.replace('bg-slate-300', 'bg-amber-500');
+                dot.classList.add('animate-pulse');
+
+                interval = setInterval(() => {
+                    if (currentWeight < targetWeight) {
+                        currentWeight += Math.floor(Math.random() * 15) + 5;
+                        if (currentWeight > targetWeight) currentWeight = targetWeight;
+                        updateUI();
+                    } else {
+                        stopFeeding("Target Reached");
+                    }
+                }, 100);
+            } else {
+                stopFeeding("Manually Stopped");
+            }
+        }
+
+        function stopFeeding(reason) {
+            isFeeding = false;
+            clearInterval(interval);
+
+            const btn = document.getElementById('mainBtn');
+            const btnText = document.getElementById('btnText');
+            const status = document.getElementById('motorStatus');
+            const dot = document.getElementById('statusDot');
+            const weightInput = document.getElementById('weightInput');
+
+            weightInput.disabled = false;
+
+            btnText.innerText = "START MANUAL FEED";
+            btn.querySelector('i').className = "fa-solid fa-power-off";
+            btn.classList.replace('bg-red-500', 'bg-indigo-600');
+            btn.classList.replace('hover:bg-red-600', 'hover:bg-indigo-700');
+            btn.classList.replace('shadow-[0_8px_20px_-6px_rgba(239,68,68,0.5)]', 'shadow-[0_8px_20px_-6px_rgba(79,70,229,0.5)]');
+
+            status.innerText = "System Idle";
+            status.classList.replace('bg-amber-100', 'bg-slate-100');
+            status.classList.replace('text-amber-600', 'text-slate-500');
+
+            dot.classList.replace('bg-amber-500', 'bg-slate-300');
+            dot.classList.remove('animate-pulse');
+
+            // Update Global Stats when feeding finishes
+            if (currentWeight > 0) {
+                // Convert grams to kg and add to global total
+                globalTotalFedKg += (currentWeight / 1000);
+
+                // Update the UI elements on Home and Stats tabs
+                const formattedTotal = globalTotalFedKg.toFixed(2);
+                document.getElementById('homeTotalFed').innerText = formattedTotal;
+                document.getElementById('statsTotalFed').innerText = formattedTotal;
+            }
+        }
+
+        function updateUI() {
+            document.getElementById('currentWeightDisplay').innerText = currentWeight;
+            const percentage = (currentWeight / targetWeight) * 100;
+            document.getElementById('progressBar').style.width = percentage + "%";
+        }
+    </script>
+</body>
+
+</html>
